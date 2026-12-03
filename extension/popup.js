@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const DEFAULTS = { after: 'preview', format: 'png' };
+const DEFAULTS = { after: 'preview', format: 'png', hide: 'on' };
 const BLOCKED = /^(chrome|edge|about|chrome-extension|devtools|view-source|chrome-search):|^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore)/;
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -32,6 +32,11 @@ for (const btn of document.querySelectorAll('.mode')) {
   });
 }
 
+$('#help').addEventListener('click', () => {
+  chrome.tabs.create({ url: 'help.html' });
+  window.close();
+});
+
 $('#shortcuts').addEventListener('click', () => {
   chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
   window.close();
@@ -48,7 +53,8 @@ async function poll() {
   $('#idle').hidden = busy;
   $('#busy').hidden = !busy;
   if (busy) {
-    const { done, total } = s.job;
+    const { done, total, mode } = s.job;
+    $('#label').textContent = mode === 'table' ? 'Reading table…' : 'Capturing…';
     $('#count').textContent = total > 1 ? `${done} / ${total}` : '';
     $('#fill').style.width = `${total ? (100 * done) / total : 0}%`;
     timer ??= setInterval(poll, 250);

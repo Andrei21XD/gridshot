@@ -76,6 +76,7 @@ export class Compositor {
     });
     const outW = W + this.eW, outH = H + this.eH;
     const k = Math.min(1, MAX_DIM / outW, MAX_DIM / outH, Math.sqrt(MAX_AREA / (outW * outH)));
+    this.k = k;
     this.canvas = new OffscreenCanvas(Math.ceil(outW * k), Math.ceil(outH * k));
     this.ctx = this.canvas.getContext('2d');
     this.ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -138,7 +139,8 @@ export class Compositor {
     if (!this.kept.has(b)) b.close();
   }
 
-  finish(type = 'image/png') {
+  // crop: optional rectangle in CSS pixels of the stitched output.
+  finish(type = 'image/png', crop = null) {
     const { ctx, x0, y0, x1, y1, W, H, eW, eH } = this;
     const mw = x1 - x0, mh = y1 - y0;
     const st = (b, sx, sy, sw, sh, dx, dy, dw, dh) => {
@@ -157,6 +159,17 @@ export class Compositor {
       runs(this.mRight, 0, (c, n) => st(this.tL0, x1 + c, rr, n, 1, x1 + c + eW, y1, n, eH));
     }
     for (const b of this.kept) b.close();
-    return this.canvas.convertToBlob({ type, quality: 0.92 });
+    let out = this.canvas;
+    if (crop) {
+      const f = this.s * this.k;
+      const x = Math.max(0, Math.round(crop.x0 * f)), y = Math.max(0, Math.round(crop.y0 * f));
+      const w = Math.min(out.width, Math.round(crop.x1 * f)) - x, h = Math.min(out.height, Math.round(crop.y1 * f)) - y;
+      if (w > 0 && h > 0 && (w < out.width || h < out.height)) {
+        const c = new OffscreenCanvas(w, h);
+        c.getContext('2d').drawImage(out, x, y, w, h, 0, 0, w, h);
+        out = c;
+      }
+    }
+    return out.convertToBlob({ type, quality: 0.92 });
   }
 }

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gridshot</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { min-height: 100vh; background: var(--sunk); }
+  header {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 0.9em;
+    padding: 0.8em 1.5em; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  header > img { width: 1.7em; height: 1.7em; }
+  .meta { min-width: 0; flex: 1; }
+  .meta b { display: block; font-size: 1.07em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta small { color: var(--muted); font-size: 0.87em; }
+  .actions { display: flex; gap: 0.6em; }
+  .stage { padding: 1.5em; }
+  .wrap { overflow: auto; max-height: calc(100vh - 8em); background: var(--bg); border: 1px solid var(--line); border-radius: 0.55em; }
+  table { border-collapse: collapse; font-size: 0.93em; }
+  th, td { padding: 0.5em 0.85em; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: nowrap; text-align: left; }
+  thead { position: sticky; top: 0; z-index: 1; }
+  thead th { background: var(--hover); font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .more { margin: 10px 2px 0; color: var(--muted); font-size: 12px; }
+  .empty { margin: 80px auto; text-align: center; color: var(--muted); }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
+    padding: 8px 14px; border-radius: 6px; background: var(--fg); color: var(--bg);
+    font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%); }
+  @media (max-width: 640px) { header { flex-wrap: wrap; } .stage { padding: 12px; } }
+</style>
+</head>
+<body class="page">
+<header>
+  <img src="icons/32.png" alt="">
+  <div class="meta"><b id="title">Gridshot</b><small id="info"></small></div>
+  <div class="actions">
+    <button id="copy" class="btn" type="button" title="Tab-separated, pastes straight into Excel or Sheets">Copy</button>
+    <button id="csv" class="btn" type="button">Download CSV</button>
+    <button id="xlsx" class="btn primary" type="button">Download Excel</button>
+  </div>
+</header>
+<div class="stage" id="stage"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="table.js"></script>
+</body>
+</html>

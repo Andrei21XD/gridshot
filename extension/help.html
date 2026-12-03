@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gridshot – Help</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { background: var(--sunk); }
+  header {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 0.9em;
+    padding: 0.8em 1.5em; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  header img { width: 1.7em; height: 1.7em; }
+  header b { font-size: 1.07em; flex: 1; }
+  nav { display: flex; gap: 1.2em; font-size: 0.93em; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { max-width: 52em; margin: 0 auto; padding: 1.5em 1.5em 4em; }
+  section { background: var(--bg); border: 1px solid var(--line); border-radius: 0.8em; padding: 1.4em 1.6em; margin-top: 1.2em; scroll-margin-top: 5em; }
+  h1 { font-size: 1.6em; margin: 0.6em 0 0.2em; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); margin: 0; }
+  h2 { font-size: 1.15em; margin: 0 0 0.8em; }
+  h3 { font-size: 1em; margin: 1.2em 0 0.3em; }
+  p, li { line-height: 1.55; }
+  ul { padding-left: 1.2em; margin: 0.4em 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 0.5em 0; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { width: 34%; padding-right: 1em; font-weight: 600; }
+  tr:first-child td { border-top: 0; }
+  kbd {
+    display: inline-block; padding: 0.15em 0.45em; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 0.35em; background: var(--sunk); color: var(--fg); font-size: 0.82em;
+  }
+  .muted { color: var(--muted); }
+  .tip { margin-top: 1em; padding: 0.8em 1em; border-radius: 0.6em; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  a { color: var(--accent); }
+  @media (max-width: 760px) { nav { display: none; } }
+</style>
+</head>
+<body class="page">
+<header>
+  <img src="icons/32.png" alt="">
+  <b>Gridshot help</b>
+  <nav>
+    <a href="#capture">Capture</a>
+    <a href="#element">Element</a>
+    <a href="#table">Export table</a>
+    <a href="#preview">Preview</a>
+    <a href="#keys">Shortcuts</a>
+    <a href="#trouble">Troubleshooting</a>
+  </nav>
+</header>
+<main>
+  <h1>Screenshots of everything, including what scrolls</h1>
+  <p class="lead">Click the Gridshot icon in the toolbar, pick a mode, and keep the tab in front until it finishes. Everything runs locally in your browser.</p>
+
+  <section id="capture">
+    <h2>Capture modes</h2>
+    <table>
+      <tr><td>Entire scroll area</td><td>Finds the main scrollable area (a data grid, a table, the page itself), scrolls through it and stitches every row and column into one image. Headers and pinned columns appear once.</td></tr>
+      <tr><td>Horizontal</td><td>All columns of a wide table, only the rows you currently see.</td></tr>
+      <tr><td>Vertical</td><td>All rows, only the columns you currently see.</td></tr>
+      <tr><td>Visible area</td><td>A normal screenshot of what is on screen.</td></tr>
+      <tr><td>Element</td><td>Pick one part of the page and capture just that. <a href="#element">More below.</a></td></tr>
+    </table>
+    <h3>Options in the popup</h3>
+    <ul>
+      <li><b>After capture</b>: open the preview, or save the file straight to Downloads.</li>
+      <li><b>Format</b>: PNG (sharp, larger) or JPG (smaller).</li>
+      <li><b>Hide cookie &amp; chat popups</b>: hides cookie banners and chat buttons while capturing. They come back right after.</li>
+    </ul>
+  </section>
+
+  <section id="element">
+    <h2>Capturing an element</h2>
+    <p>Choose <b>Element</b> in the popup, then move the mouse over the page. The element under the cursor is highlighted.</p>
+    <ul>
+      <li><b>Click</b> to capture the highlighted element.</li>
+      <li><kbd>↑</kbd> selects the parent element (press it several times to grow the selection), <kbd>↓</kbd> goes back.</li>
+      <li><kbd>Enter</kbd> captures, <kbd>Esc</kbd> cancels.</li>
+    </ul>
+    <p>If the element scrolls (a grid, a panel), its whole content is captured. If it is taller than the window, Gridshot scrolls through it from top to bottom.</p>
+    <div class="tip">To capture a whole grid, hover any cell and press <kbd>↑</kbd> until the highlight covers the entire grid, then click.</div>
+  </section>
+
+  <section id="table">
+    <h2>Export table</h2>
+    <p>Reads the data of the largest table or data grid on the page and opens it in a new tab, where you can:</p>
+    <ul>
+      <li><b>Copy</b>: tab-separated text that pastes straight into Excel or Google Sheets.</li>
+      <li><b>Download Excel</b>: an .xlsx file with a bold, frozen header. Amounts become real numbers you can sum, whether the page writes them as 1,234.56 or 1.234,56; codes with leading zeros and long IDs stay text.</li>
+      <li><b>Download CSV</b>: UTF-8, comma separated.</li>
+    </ul>
+    <p>Virtualized grids (AG Grid, MUI and others that only render the visible rows) are scrolled through automatically, so every row and column is included.</p>
+    <p class="muted">Only the current page of a paginated grid is exported. Empty columns and rows are left out.</p>
+  </section>
+
+  <section id="preview">
+    <h2>Preview, zoom and annotations</h2>
+    <h3>Zoom</h3>
+    <ul>
+      <li>Click the image to switch between <b>fit to window</b> and <b>100%</b> (one image pixel per screen pixel).</li>
+      <li><b>−</b> / <b>+</b> in the header, <kbd>Ctrl</kbd> + mouse wheel, or <kbd>+</kbd> <kbd>−</kbd> on the keyboard. <kbd>0</kbd> goes back to fit.</li>
+    </ul>
+    <h3>Annotations (tools on the left)</h3>
+    <table>
+      <tr><td>Arrow</td><td>Drag from the start to the tip.</td></tr>
+      <tr><td>Box</td><td>Drag to draw a rectangle around something.</td></tr>
+      <tr><td>Text</td><td>Click where the text goes, type, press <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a new line, <kbd>Esc</kbd> cancels.</td></tr>
+      <tr><td>Blur</td><td>Drag over names, amounts or anything private. It is pixelated in the saved image, not just on screen.</td></tr>
+      <tr><td>Colors, Undo, Clear</td><td>Pick a color before drawing. Undo removes the last annotation, Clear removes all of them.</td></tr>
+    </table>
+    <p>Copy and both downloads include the annotations at full resolution.</p>
+  </section>
+
+  <section id="keys">
+    <h2>Keyboard shortcuts</h2>
+    <h3>Anywhere</h3>
+    <table id="cmds">
+      <tr><td>Entire scroll area</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td></tr>
+      <tr><td>Horizontal</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd></td></tr>
+      <tr><td>Vertical</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td></tr>
+    </table>
+    <p class="muted">Visible area, Element and Export table have no default key. Set your own on the <a href="#" id="shortcuts">shortcuts page</a>.</p>
+    <h3>In the preview</h3>
+    <table>
+      <tr><td>Tools</td><td><kbd>V</kbd> view · <kbd>A</kbd> arrow · <kbd>R</kbd> box · <kbd>T</kbd> text · <kbd>B</kbd> blur · <kbd>Esc</kbd> back to view</td></tr>
+      <tr><td>Undo</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
+      <tr><td>Zoom</td><td><kbd>+</kbd> <kbd>−</kbd> · <kbd>0</kbd> fit · <kbd>Ctrl</kbd> + wheel</td></tr>
+      <tr><td>Help</td><td><kbd>?</kbd></td></tr>
+    </table>
+  </section>
+
+  <section id="trouble">
+    <h2>Troubleshooting</h2>
+    <h3>"Chrome doesn't allow extensions to capture this page"</h3>
+    <p>Browser pages (settings, extensions, new tab) and extension stores can't be captured by any extension.</p>
+    <h3>Parts are missing or repeated</h3>
+    <ul>
+      <li>Keep the tab in front and don't scroll while capturing.</li>
+      <li>Try <b>Element</b> and select the exact area you want; it gives Gridshot a precise target.</li>
+      <li>Pages that load more content while you scroll may need a second capture.</li>
+    </ul>
+    <h3>The image is huge or scaled down</h3>
+    <p>Very large captures are scaled down to stay under the browser's image size limits (32,000 px per side).</p>
+    <h3>Privacy</h3>
+    <p>No account, no analytics, no uploads. Captures stay in your browser and are removed after a few hours.</p>
+    <p class="muted">Found a bug or have an idea? <a href="https://github.com/Andrei21XD/gridshot/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. If Gridshot saves you time, you can <a href="https://ko-fi.com/andrei21xd" target="_blank" rel="noopener">buy me a coffee</a>.</p>
+  </section>
+</main>
+<script type="module" src="help.js"></script>
+</body>
+</html>

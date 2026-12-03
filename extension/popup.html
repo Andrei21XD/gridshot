@@ -10,6 +10,7 @@
   <header>
     <img src="icons/32.png" width="18" height="18" alt="">
     <span class="brand">Gridshot</span>
+    <button id="help" class="link first" type="button">Help</button>
     <button id="shortcuts" class="link" type="button">Shortcuts</button>
   </header>
 
@@ -36,6 +37,19 @@
       <span><b>Visible area</b><small>Just what's on screen</small></span>
       <kbd data-cmd="capture-visible"></kbd>
     </button>
+    <button class="mode" data-mode="pick" type="button">
+      <svg viewBox="0 0 28 22"><rect class="ext" x="1" y="1" width="26" height="20" rx="2"/><rect class="vp" x="6" y="5" width="11" height="9" rx="1.5"/><path class="cur" d="M15 11l7 2.6-3 1.2-1.2 3z"/></svg>
+      <span><b>Element</b><small>Click any part of the page</small></span>
+      <kbd data-cmd="capture-element"></kbd>
+    </button>
+  </div>
+
+  <div class="modes data">
+    <button class="mode" data-mode="table" type="button">
+      <svg viewBox="0 0 28 22"><rect class="ext solid" x="1" y="1" width="26" height="20" rx="2"/><rect class="vp" x="1" y="1" width="26" height="5" rx="2"/><path class="ln" d="M1 11h26M1 16h26M10 6v15M19 6v15"/></svg>
+      <span><b>Export table</b><small>Grid data to Excel, CSV or clipboard</small></span>
+      <kbd data-cmd="export-table"></kbd>
+    </button>
   </div>
 
   <div class="opts">
@@ -46,6 +60,10 @@
     <div class="row">
       <span>Format</span>
       <div class="seg" data-key="format"><button type="button" data-v="png">PNG</button><button type="button" data-v="jpeg">JPG</button></div>
+    </div>
+    <div class="row">
+      <span title="Cookie banners and chat buttons are hidden while capturing">Hide cookie &amp; chat popups</span>
+      <div class="seg" data-key="hide"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div>
     </div>
   </div>
 
@@ -65,7 +83,7 @@
 </main>
 
 <main id="busy" hidden>
-  <div class="busy-head"><span>Capturing…</span><span id="count" class="num"></span></div>
+  <div class="busy-head"><span id="label">Capturing…</span><span id="count" class="num"></span></div>
   <div class="bar"><i id="fill"></i></div>
   <p class="hint">Keep this tab in front until it finishes.</p>
   <button id="cancel" class="btn" type="button">Cancel</button>
