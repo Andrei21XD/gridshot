@@ -3,6 +3,8 @@
 Full-page screenshots that also capture **scrollable areas**: data grids, wide tables and virtualized lists that other screenshot tools cut off.
 It can also export the data of a table or grid to Excel, CSV or the clipboard.
 
+[![Get it for Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20Gridshot-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle)
+
 ![Gridshot](store-assets/screenshot-1280x800.png)
 
 ## Features
@@ -38,9 +40,13 @@ The built-in help page (popup → **Help**) explains every feature.
 Everything runs locally in your browser. No account, no analytics, no servers, no uploads.
 Gridshot only accesses the tab you invoke it on. See the [privacy policy](docs/privacy.md).
 
-## Install from source
+## Install
 
-1. Clone this repository.
+**Microsoft Edge:** [Gridshot on Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle).
+
+**Chrome or from source:**
+
+1. Clone this repository, or download the ZIP from the [latest release](https://github.com/Andrei21XD/gridshot/releases/latest) and unzip it.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the `extension` folder.
 

@@ -1,5 +1,9 @@
 # Store listing - Gridshot
 
+Published:
+- Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle
+- Chrome Web Store: not yet
+
 ## Name
 Gridshot – Full Page & Scroll Area Screenshot
 
