@@ -15,6 +15,9 @@
   .meta b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta small { color: var(--muted); font-size: 12px; }
   .actions { display: flex; gap: 8px; }
+  .support { font-size: 12px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .support:hover { color: var(--accent); }
+  @media (max-width: 900px) { .support { display: none; } }
   .stage { padding: 24px; display: flex; justify-content: center; }
   .stage.actual { justify-content: flex-start; overflow: auto; }
   img { display: block; max-width: 100%; height: auto; cursor: zoom-in; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.12); }
@@ -33,6 +36,7 @@
 <header>
   <img src="icons/32.png" width="20" height="20" alt="" style="box-shadow:none;cursor:default">
   <div class="meta"><b id="title">Gridshot</b><small id="info"></small></div>
+  <a class="support" href="https://ko-fi.com/andrei21xd" target="_blank" rel="noopener">Enjoying Gridshot? Buy me a coffee</a>
   <div class="actions">
     <button id="zoom" class="btn" type="button">Actual size</button>
     <button id="copy" class="btn" type="button">Copy</button>
