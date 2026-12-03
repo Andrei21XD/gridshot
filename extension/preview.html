@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gridshot</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { min-height: 100vh; background: var(--sunk); }
+  header {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .meta { min-width: 0; flex: 1; }
+  .meta b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta small { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 8px; }
+  .stage { padding: 24px; display: flex; justify-content: center; }
+  .stage.actual { justify-content: flex-start; overflow: auto; }
+  img { display: block; max-width: 100%; height: auto; cursor: zoom-in; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.12); }
+  .actual img { max-width: none; cursor: zoom-out; }
+  .empty { margin: 80px auto; text-align: center; color: var(--muted); }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
+    padding: 8px 14px; border-radius: 6px; background: var(--fg); color: var(--bg);
+    font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%); }
+  @media (max-width: 640px) { header { flex-wrap: wrap; } .stage { padding: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/32.png" width="20" height="20" alt="" style="box-shadow:none;cursor:default">
+  <div class="meta"><b id="title">Gridshot</b><small id="info"></small></div>
+  <div class="actions">
+    <button id="zoom" class="btn" type="button">Actual size</button>
+    <button id="copy" class="btn" type="button">Copy</button>
+    <button id="jpg" class="btn" type="button">Download JPG</button>
+    <button id="png" class="btn primary" type="button">Download PNG</button>
+  </div>
+</header>
+<div class="stage" id="stage"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="preview.js"></script>
+</body>
+</html>
