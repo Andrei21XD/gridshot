@@ -4,7 +4,7 @@
 Gridshot – Full Page & Scroll Area Screenshot
 
 ## Summary (max 132 chars)
-Full-page screenshots that also capture scrollable areas: data grids, wide tables and virtualized lists. Nothing leaves your browser.
+Full-page screenshots that include scrollable areas: data grids, wide tables and virtualized lists. Runs locally.
 
 ## Category
 Tools (or: Developer Tools)
