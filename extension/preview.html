@@ -6,44 +6,120 @@
 <link rel="icon" href="icons/32.png">
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { min-height: 100vh; background: var(--sunk); }
+  /* Only the stage scrolls; the header and its buttons never move. */
+  body { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--sunk); }
   header {
-    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px;
-    padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+    flex: none; z-index: 3; display: flex; align-items: center; gap: 0.9em;
+    padding: 0.8em 1.5em; background: var(--bg); border-bottom: 1px solid var(--line);
   }
+  header > img { width: 1.7em; height: 1.7em; }
   .meta { min-width: 0; flex: 1; }
-  .meta b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .meta small { color: var(--muted); font-size: 12px; }
-  .actions { display: flex; gap: 8px; }
-  .support { font-size: 12px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .meta b { display: block; font-size: 1.07em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta small { color: var(--muted); font-size: 0.87em; }
+  .actions { display: flex; gap: 0.6em; }
+  .support { font-size: 0.87em; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .support:hover { color: var(--accent); }
   @media (max-width: 900px) { .support { display: none; } }
-  .stage { padding: 24px; display: flex; justify-content: center; }
-  .stage.actual { justify-content: flex-start; overflow: auto; }
-  img { display: block; max-width: 100%; height: auto; cursor: zoom-in; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.12); }
-  .actual img { max-width: none; cursor: zoom-out; }
-  .empty { margin: 80px auto; text-align: center; color: var(--muted); }
+
+  /* Floating tool dock */
+  .dock {
+    position: fixed; z-index: 2; left: 1em; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.2em; padding: 0.45em;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 1em;
+    box-shadow: 0 0.6em 2em rgb(0 0 0 / 0.25);
+  }
+  .tool {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em;
+    width: 3.9em; height: 3.6em; border: 0; border-radius: 0.7em; background: none; color: var(--muted);
+    cursor: pointer; font-size: 1em;
+  }
+  .tool span { font-size: 0.72em; line-height: 1; }
+  .tool:hover { background: var(--hover); color: var(--fg); }
+  .tool[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .tool svg { width: 1.45em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tool:disabled { opacity: 0.35; cursor: default; background: none; }
+  .sep { width: 70%; height: 1px; background: var(--line); margin: 0.3em 0; }
+  .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45em; padding: 0.2em 0; }
+  .swatch {
+    width: 1.5em; height: 1.5em; border-radius: 50%; padding: 0; cursor: pointer;
+    border: 0.18em solid var(--bg); box-shadow: 0 0 0 1px var(--line);
+  }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 0.14em var(--fg); }
+
+  .hint {
+    position: fixed; z-index: 2; left: 50%; bottom: 1.5em; transform: translateX(-50%);
+    padding: 0.55em 1em; border-radius: 2em; background: var(--bg); color: var(--fg);
+    border: 1px solid var(--line); box-shadow: 0 0.4em 1.4em rgb(0 0 0 / 0.25); font-size: 0.93em; pointer-events: none;
+  }
+
+  .help { color: var(--fg); text-decoration: none; font-weight: 600; }
+  .zoom { display: flex; }
+  .zoom .btn { border-radius: 0; margin-left: -1px; }
+  .zoom .btn:first-child { border-radius: 0.55em 0 0 0.55em; margin-left: 0; }
+  .zoom .btn:last-child { border-radius: 0 0.55em 0.55em 0; }
+  .zoom #zoom { min-width: 5.2em; font-variant-numeric: tabular-nums; }
+
+  .stage { flex: 1; min-height: 0; overflow: auto; padding: 2em 2em 2em 6.5em; display: flex; justify-content: center; align-items: flex-start; }
+  .stage.actual { display: block; text-align: center; }
+  .frame { position: relative; display: inline-block; max-width: 100%; line-height: 0; box-shadow: 0 0 0 1px var(--line), 0 0.5em 1.5em rgb(0 0 0 / 0.12); }
+  .actual .frame { max-width: none; }
+  .frame img { display: block; max-width: 100%; height: auto; cursor: zoom-in; }
+  .actual .frame img { max-width: none; }
+  .zoomed .frame img { cursor: zoom-out; }
+  .pannable .frame img { cursor: grab; }
+  .frame.panning img { cursor: grabbing; }
+  .frame img { user-select: none; -webkit-user-drag: none; touch-action: none; }
+  #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .drawing #ink { pointer-events: auto; cursor: crosshair; }
+  .note-input {
+    position: absolute; z-index: 1; min-width: 40px; padding: 0 2px; border: 1px dashed currentColor; outline: none;
+    background: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; line-height: 1.2;
+  }
+  .empty { margin: 5em auto; text-align: center; color: var(--muted); }
   #toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
-    padding: 8px 14px; border-radius: 6px; background: var(--fg); color: var(--bg);
-    font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+    position: fixed; z-index: 4; left: 50%; bottom: 1.5em; transform: translateX(-50%) translateY(0.5em);
+    padding: 0.55em 1em; border-radius: 0.5em; background: var(--fg); color: var(--bg);
+    font-size: 0.93em; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
   }
   #toast.on { opacity: 1; transform: translateX(-50%); }
-  @media (max-width: 640px) { header { flex-wrap: wrap; } .stage { padding: 12px; } }
+  @media (max-width: 640px) { header { flex-wrap: wrap; } .stage { padding: 0.8em 0.8em 0.8em 5.5em; } }
 </style>
 </head>
-<body>
+<body class="page">
 <header>
-  <img src="icons/32.png" width="20" height="20" alt="" style="box-shadow:none;cursor:default">
+  <img src="icons/32.png" alt="">
   <div class="meta"><b id="title">Gridshot</b><small id="info"></small></div>
   <a class="support" href="https://ko-fi.com/andrei21xd" target="_blank" rel="noopener">Enjoying Gridshot? Buy me a coffee</a>
   <div class="actions">
-    <button id="zoom" class="btn" type="button">Actual size</button>
+    <a class="btn help" href="help.html#preview" target="_blank" title="Help (?)" aria-label="Help">?</a>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoomOut" class="btn" type="button" title="Zoom out (−)">−</button>
+      <button id="zoom" class="btn" type="button" title="Toggle fit to window / 100%">Fit</button>
+      <button id="zoomIn" class="btn" type="button" title="Zoom in (+)">+</button>
+    </div>
     <button id="copy" class="btn" type="button">Copy</button>
     <button id="jpg" class="btn" type="button">Download JPG</button>
     <button id="png" class="btn primary" type="button">Download PNG</button>
   </div>
 </header>
+<aside class="dock" id="tools" aria-label="Annotation tools">
+  <button class="tool" data-tool="none" type="button" title="View and zoom (V)"><svg viewBox="0 0 16 16"><path d="M3 2l9 5-4 1-1.5 4z"/></svg><span>View</span></button>
+  <button class="tool" data-tool="arrow" type="button" title="Arrow (A)"><svg viewBox="0 0 16 16"><path d="M3 13L13 3M7 3h6v6"/></svg><span>Arrow</span></button>
+  <button class="tool" data-tool="rect" type="button" title="Box (R)"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/></svg><span>Box</span></button>
+  <button class="tool" data-tool="text" type="button" title="Text (T)"><svg viewBox="0 0 16 16"><path d="M3 4V3h10v1M8 3v10M6 13h4"/></svg><span>Text</span></button>
+  <button class="tool" data-tool="blur" type="button" title="Blur sensitive data (B)"><svg viewBox="0 0 16 16"><path d="M3 3h3v3H3zM10 3h3v3h-3zM6.5 6.5h3v3h-3zM3 10h3v3H3zM10 10h3v3h-3z"/></svg><span>Blur</span></button>
+  <span class="sep"></span>
+  <div class="swatches">
+    <button class="swatch" data-color="#ff4f1f" style="background:#ff4f1f" type="button" title="Orange"></button>
+    <button class="swatch" data-color="#e5262e" style="background:#e5262e" type="button" title="Red"></button>
+    <button class="swatch" data-color="#f5c400" style="background:#f5c400" type="button" title="Yellow"></button>
+    <button class="swatch" data-color="#1f7aec" style="background:#1f7aec" type="button" title="Blue"></button>
+  </div>
+  <span class="sep"></span>
+  <button class="tool" id="undo" type="button" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 16 16"><path d="M5 3L2 6l3 3M2 6h7a4 4 0 0 1 0 8H6"/></svg><span>Undo</span></button>
+  <button class="tool" id="clear" type="button" title="Remove all annotations" disabled><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg><span>Clear</span></button>
+</aside>
+<div class="hint" id="hint" hidden></div>
 <div class="stage" id="stage"></div>
 <div id="toast" role="status"></div>
 <script type="module" src="preview.js"></script>

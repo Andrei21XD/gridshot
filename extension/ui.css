@@ -40,3 +40,8 @@ kbd, .num { font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; colo
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
 .btn.primary:hover { filter: brightness(1.06); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Full-tab pages (preview, table) are read on big screens: larger type and targets than the popup. */
+/* Scales with the window: ~16px on a 1920px screen, up to 26px on very wide ones. */
+.page { font-size: clamp(15px, calc(8px + 0.42vw), 26px); }
+.page .btn { padding: 0.55em 1.1em; border-radius: 0.55em; font-size: 0.93em; }

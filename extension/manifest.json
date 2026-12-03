@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Gridshot – Full Page & Scroll Area Screenshot",
   "short_name": "Gridshot",
-  "version": "1.2.1",
-  "description": "Full-page screenshots that include scrollable areas: data grids, wide tables and virtualized lists. Runs locally.",
+  "version": "1.3.0",
+  "description": "Full-page screenshots that include scrollable data grids and wide tables, plus table export to Excel and CSV. Runs locally.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "downloads", "storage"],
   "background": { "service_worker": "background.js", "type": "module" },
@@ -28,6 +28,12 @@
     },
     "capture-visible": {
       "description": "Capture visible area"
+    },
+    "capture-element": {
+      "description": "Pick an element to capture"
+    },
+    "export-table": {
+      "description": "Export table or data grid (CSV / Excel)"
     }
   }
 }

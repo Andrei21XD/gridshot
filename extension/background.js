@@ -3,23 +3,48 @@ import { putShot, pruneShots } from './idb.js';
 
 // captureVisibleTab is limited to 2 calls/second.
 const CAPTURE_GAP_MS = 550;
-const DEFAULTS = { after: 'preview', format: 'png' };
-const MODES = { 'capture-full': 'full', 'capture-horizontal': 'h', 'capture-vertical': 'v', 'capture-visible': 'visible' };
+const DEFAULTS = { after: 'preview', format: 'png', hide: 'on' };
+const MODES = {
+  'capture-full': 'full', 'capture-horizontal': 'h', 'capture-vertical': 'v', 'capture-visible': 'visible',
+  'capture-element': 'pick', 'export-table': 'table',
+};
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let job = null;
 let lastError = null;
 let lastCapture = 0;
 
-chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
-  if (msg?.type === 'capture') start(msg.tab, msg.mode);
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type === 'capture') dispatch(msg.tab, msg.mode);
+  else if (msg?.type === 'picked' && sender.tab) start(sender.tab, 'el');
   else if (msg?.type === 'cancel' && job) job.cancel = true;
   if (msg?.type === 'status') {
     reply({ job: job && { mode: job.mode, done: job.done, total: job.total }, lastError });
   }
 });
 
-chrome.commands.onCommand.addListener((cmd, tab) => start(tab, MODES[cmd] || 'full'));
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') chrome.tabs.create({ url: 'help.html' });
+});
+
+chrome.commands.onCommand.addListener((cmd, tab) => dispatch(tab, MODES[cmd] || 'full'));
+
+function dispatch(tab, mode) {
+  if (mode === 'pick') pick(tab);
+  else start(tab, mode);
+}
+
+async function pick(tab) {
+  if (job || !tab) return;
+  lastError = null;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+    await call(tab.id, 'pick');
+  } catch (e) {
+    lastError = friendly(e);
+    await flash(tab.id, false);
+  }
+}
 
 async function start(tab, mode) {
   if (job || !tab) return;
@@ -28,9 +53,13 @@ async function start(tab, mode) {
   let ok = false;
   try {
     const settings = await chrome.storage.local.get(DEFAULTS);
-    const type = settings.format === 'jpeg' ? 'image/jpeg' : 'image/png';
-    const blob = await capture(tab, mode, type);
-    await deliver(blob, tab, settings);
+    if (mode === 'table') {
+      await openTable(tab, await extractTable(tab));
+    } else {
+      const type = settings.format === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const blob = await capture(tab, mode, type, { hide: settings.hide === 'on' });
+      await deliver(blob, tab, settings);
+    }
     ok = true;
   } catch (e) {
     if (e.message !== 'cancelled') {
@@ -39,9 +68,13 @@ async function start(tab, mode) {
     }
   } finally {
     job = null;
-    await badge(tab.id, ok ? '✓' : lastError ? '!' : '', ok ? '#1a7f37' : '#cf222e');
-    setTimeout(() => chrome.action.setBadgeText({ tabId: tab.id, text: '' }).catch(() => {}), 3000);
+    await flash(tab.id, ok);
   }
+}
+
+async function flash(tabId, ok) {
+  await badge(tabId, ok ? '✓' : lastError ? '!' : '', ok ? '#1a7f37' : '#cf222e');
+  setTimeout(() => chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {}), 3000);
 }
 
 function friendly(e) {
@@ -79,13 +112,16 @@ async function grabUrl(windowId, format = 'png') {
 
 const toBlob = async url => (await fetch(url)).blob();
 
-async function capture(tab, mode, type) {
-  if (mode === 'visible') {
+async function capture(tab, mode, type, opts) {
+  const tabId = tab.id;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+  } catch (e) {
+    // Pages that can be captured but not scripted (e.g. built-in viewers) still get a plain screenshot.
+    if (mode !== 'visible') throw e;
     return toBlob(await grabUrl(tab.windowId, type === 'image/jpeg' ? 'jpeg' : 'png'));
   }
-  const tabId = tab.id;
-  await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
-  const info = await call(tabId, 'init', mode);
+  const info = await call(tabId, 'init', mode, opts);
   try {
     const xs = steps(info.maxX, info.stepX), ys = steps(info.maxY, info.stepY);
     job.total = xs.length * ys.length;
@@ -99,25 +135,57 @@ async function capture(tab, mode, type) {
         comp.add(bmp, i, j, pos.x, pos.y);
         if (job.done === 0 && info.doc && job.total > 1) await call(tabId, 'hideFixed');
         job.done++;
-        badge(tabId, Math.round((100 * job.done) / job.total) + '%');
+        if (job.total > 1) badge(tabId, Math.round((100 * job.done) / job.total) + '%');
       }
     }
-    return await comp.finish(type);
+    return await comp.finish(type, info.crop);
   } finally {
     await call(tabId, 'restore').catch(() => {});
   }
 }
 
-function fileName(pageUrl, type) {
+async function extractTable(tab) {
+  const tabId = tab.id;
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+  try {
+    const plan = await call(tabId, 'tableInit');
+    if (plan.error) throw new Error(plan.error);
+    job.total = plan.xs.length * plan.ys.length;
+    if (!plan.static) {
+      for (const y of plan.ys) {
+        for (const x of plan.xs) {
+          if (job.cancel) throw new Error('cancelled');
+          await call(tabId, 'tableStep', x, y);
+          job.done++;
+          if (job.total > 1) badge(tabId, Math.round((100 * job.done) / job.total) + '%');
+        }
+      }
+    }
+    const data = await call(tabId, 'tableDone');
+    if (!data.rows.length) throw new Error('The table on this page is empty.');
+    return data;
+  } finally {
+    await call(tabId, 'restore').catch(() => {});
+  }
+}
+
+function baseName(pageUrl) {
   let host = 'page';
   try { host = new URL(pageUrl).hostname.replace(/^www\./, '') || 'page'; } catch {}
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const ts = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
-  return `gridshot_${host}_${ts}.${type === 'image/jpeg' ? 'jpg' : 'png'}`;
+  return `gridshot_${host}_${ts}`;
+}
+
+async function store(record, tab) {
+  const id = crypto.randomUUID();
+  await pruneShots(6 * 3600e3);
+  await putShot({ id, title: tab.title || '', url: tab.url || '', created: Date.now(), ...record });
+  return id;
 }
 
 async function deliver(blob, tab, settings) {
-  const name = fileName(tab.url, blob.type);
+  const name = `${baseName(tab.url)}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`;
   if (settings.after === 'save') {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let bin = '';
@@ -125,8 +193,11 @@ async function deliver(blob, tab, settings) {
     await chrome.downloads.download({ url: `data:${blob.type};base64,${btoa(bin)}`, filename: name });
     return;
   }
-  const id = crypto.randomUUID();
-  await pruneShots(6 * 3600e3);
-  await putShot({ id, blob, name, title: tab.title || '', url: tab.url || '', created: Date.now() });
+  const id = await store({ blob, name }, tab);
   await chrome.tabs.create({ url: `preview.html#${id}`, index: tab.index + 1, openerTabId: tab.id });
+}
+
+async function openTable(tab, data) {
+  const id = await store({ kind: 'table', rows: data.rows, headerRows: data.headerRows, name: baseName(tab.url) }, tab);
+  await chrome.tabs.create({ url: `table.html#${id}`, index: tab.index + 1, openerTabId: tab.id });
 }

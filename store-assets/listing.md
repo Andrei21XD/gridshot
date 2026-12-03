@@ -1,10 +1,10 @@
-# Chrome Web Store listing - Gridshot
+# Store listing - Gridshot
 
 ## Name
 Gridshot – Full Page & Scroll Area Screenshot
 
 ## Summary (max 132 chars)
-Full-page screenshots that include scrollable areas: data grids, wide tables and virtualized lists. Runs locally.
+Full-page screenshots that include scrollable data grids and wide tables, plus table export to Excel and CSV. Runs locally.
 
 ## Category
 Tools (or: Developer Tools)
@@ -12,23 +12,31 @@ Tools (or: Developer Tools)
 ## Description
 Most screenshot tools only capture what the browser window scrolls. Modern web apps put their content inside scrollable panels: data grids, admin tables, dashboards, chat logs. Those get cut off.
 
-Gridshot finds the scrollable area on the page, scrolls through it step by step and stitches everything into one clean image, including virtualized grids that only render the rows on screen.
+Gridshot finds the scrollable area on the page, scrolls through it step by step and stitches everything into one clean image, including virtualized grids that only render the rows on screen. It can also export the data itself to Excel or CSV.
 
-FOUR CAPTURE MODES
+CAPTURE MODES
 • Entire scroll area: every row and every column
 • Horizontal: all columns of a wide table, only the rows you see
 • Vertical: all rows, only the columns you see
 • Visible area: a regular screenshot
+• Element: click any part of the page (a chart, a card, a grid) and capture just that, including the part hidden by scrolling
 
 BUILT FOR DATA GRIDS
-• Sticky headers and pinned columns appear once, not on every tile
+• Sticky headers, filter rows and pinned columns appear once, not on every tile
 • Works with virtualized grids that only render the visible rows (tested with AG Grid)
 • Falls back to a normal full-page capture on regular pages
+• Hides cookie banners and chat buttons while capturing (optional)
 
-AFTER CAPTURE
-• Preview the result, copy it to the clipboard or download it as PNG or JPG
-• Or skip the preview and save the file straight away
-• Keyboard shortcuts for every mode (customizable)
+EXPORT TABLE
+• Export the largest table or data grid on the page, every row and column
+• Copy and paste into Excel or Google Sheets, or download as Excel (.xlsx) or CSV
+• Amounts become real numbers in Excel, in English (1,234.56) and European (1.234,56) formats
+
+PREVIEW AND ANNOTATE
+• Zoom, pan, copy to clipboard, download as PNG or JPG
+• Arrows, boxes and text to point things out
+• Blur names, amounts or anything private before sharing
+• Keyboard shortcuts for every mode (customizable) and a built-in help page
 
 PRIVATE BY DESIGN
 • Everything happens locally in your browser
@@ -40,19 +48,19 @@ Gridshot is free and open source. If it saves you time, you can buy me a coffee:
 ## Permission justifications
 
 activeTab:
-Gridshot captures the tab the user explicitly invokes it on (toolbar click or keyboard shortcut). activeTab grants temporary access to that tab only, so the extension needs no broad host permissions.
+Gridshot captures or reads the tab the user explicitly invokes it on (toolbar click or keyboard shortcut). activeTab grants temporary access to that tab only, so the extension needs no broad host permissions.
 
 scripting:
-Used to inject a script into the active tab that finds the scrollable area, scrolls it step by step during capture and restores the original scroll position afterwards.
+Used to inject a script into the active tab that finds the scrollable area, scrolls it step by step during capture, lets the user pick an element, reads the cells of a table or data grid when the user chooses Export table, temporarily hides cookie banners and chat buttons, and restores the page afterwards.
 
 downloads:
 Used to save the finished screenshot to the user's Downloads folder when "Save file" is selected.
 
 storage:
-Stores two user preferences locally: the action after capture (preview or save) and the image format (PNG or JPG).
+Stores three user preferences locally: the action after capture (preview or save), the image format (PNG or JPG) and whether to hide cookie and chat popups.
 
 ## Single purpose
-Gridshot takes screenshots of web pages, including content inside scrollable areas such as data grids and tables.
+Gridshot captures the content of web pages, including content inside scrollable areas such as data grids and tables, as an image or as table data.
 
 ## Data usage (Privacy practices tab)
 Does not collect or use any user data. Tick none of the data categories, and certify:
@@ -64,3 +72,5 @@ Does not collect or use any user data. Tick none of the data categories, and cer
 - Icon: extension icons/128.png
 - Screenshot: screenshot-1280x800.png
 - Small promo tile: promo-small-440x280.png
+- Large promo tile: promo-large-1400x560.png
+- Logo (Edge): logo-300x300.png
