@@ -42,6 +42,10 @@ cd extension
 tar -a -c -f ../gridshot.zip *
 ```
 
+## Support
+
+Gridshot is free and open source. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/andrei21xd).
+
 ## License
 
 [MIT](LICENSE)

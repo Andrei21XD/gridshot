@@ -35,6 +35,8 @@ PRIVATE BY DESIGN
 • No account, no analytics, no servers, no uploads
 • Only runs on the tab you click it on
 
+Gridshot is free and open source. If it saves you time, you can buy me a coffee: https://ko-fi.com/andrei21xd
+
 ## Permission justifications
 
 activeTab:
