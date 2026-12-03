@@ -3,7 +3,7 @@
   "name": "Gridshot – Full Page & Scroll Area Screenshot",
   "short_name": "Gridshot",
   "version": "1.2.1",
-  "description": "Full-page screenshots that also capture scrollable areas: data grids, wide tables and virtualized lists. Private, nothing leaves your browser.",
+  "description": "Full-page screenshots that include scrollable areas: data grids, wide tables and virtualized lists. Runs locally.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "downloads", "storage"],
   "background": { "service_worker": "background.js", "type": "module" },
