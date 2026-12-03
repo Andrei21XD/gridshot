@@ -74,7 +74,11 @@ Does not collect or use any user data. Tick none of the data categories, and cer
 
 ## Assets
 - Icon: extension icons/128.png
-- Screenshot: screenshot-1280x800.png
+- Screenshots (1280x800, in this order):
+  1. screenshot-1280x800.png (capture)
+  2. screenshot-2-export.png (export table)
+  3. screenshot-3-annotate.png (annotations and blur)
+  4. screenshot-4-element.png (element capture)
 - Small promo tile: promo-small-440x280.png
 - Large promo tile: promo-large-1400x560.png
 - Logo (Edge): logo-300x300.png

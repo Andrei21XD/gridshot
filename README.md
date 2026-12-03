@@ -4,6 +4,7 @@ Full-page screenshots that also capture **scrollable areas**: data grids, wide t
 It can also export the data of a table or grid to Excel, CSV or the clipboard.
 
 [![Get it for Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20Gridshot-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle)
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O7H02BQKXV)
 
 ![Gridshot](store-assets/screenshot-1280x800.png)
 
@@ -72,7 +73,9 @@ tar -a -c -f ../gridshot.zip *
 
 ## Support
 
-Gridshot is free and open source. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/andrei21xd).
+Gridshot is free and open source. If it saves you time, you can buy me a coffee:
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O7H02BQKXV)
 
 ## License
 
