@@ -10,7 +10,11 @@
     x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0),
     x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1),
   });
-  const viewport = () => ({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight });
+  // Window whose viewport the geometry helpers work in: the page, or a same-origin frame.
+  let W = window;
+  const css = el => el.ownerDocument.defaultView.getComputedStyle(el);
+  const viewport = () => ({ x0: 0, y0: 0, x1: W.innerWidth, y1: W.innerHeight });
+  const shift = (r, f) => ({ x0: r.x0 + f.ox, y0: r.y0 + f.oy, x1: r.x1 + f.ox, y1: r.y1 + f.oy });
   const box = el => {
     const r = el.getBoundingClientRect();
     return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
@@ -26,7 +30,7 @@
     const out = [];
     for (const el of [root, ...root.querySelectorAll('*')]) {
       if (el.clientWidth < 50 || el.clientHeight < 50) continue;
-      const cs = getComputedStyle(el);
+      const cs = css(el);
       const y = isScroll(cs.overflowY) && el.scrollHeight - el.clientHeight > 1;
       const x = isScroll(cs.overflowX) && el.scrollWidth - el.clientWidth > 1;
       if (!x && !y) continue;
@@ -37,13 +41,47 @@
     return out;
   }
 
+  // Same-origin frames (reports, legacy framesets), with their content box offset in page coordinates.
+  function frames(doc = document, ox = 0, oy = 0, out = []) {
+    for (const f of doc.querySelectorAll('iframe,frame')) {
+      let d = null;
+      try { d = f.contentDocument; } catch {}
+      if (!d?.documentElement || !f.contentWindow) continue;
+      const r = f.getBoundingClientRect(), cs = css(f);
+      const x = ox + r.left + f.clientLeft + parseFloat(cs.paddingLeft);
+      const y = oy + r.top + f.clientTop + parseFloat(cs.paddingTop);
+      out.push({ win: f.contentWindow, doc: d, ox: x, oy: y });
+      frames(d, x, y, out);
+    }
+    return out;
+  }
+
+  // Scrollers inside a frame, including the frame's own document. r is in frame coordinates,
+  // top (and the area a) in page coordinates.
+  function frameScan(f) {
+    W = f.win;
+    const out = f.doc.body ? scan(f.doc.body) : [];
+    const se = f.doc.scrollingElement;
+    if (se && css(f.doc.documentElement).overflow !== 'hidden') {
+      const y = se.scrollHeight - se.clientHeight > 1, x = se.scrollWidth - se.clientWidth > 1;
+      if (x || y) out.push({ el: se, r: { x0: 0, y0: 0, x1: se.clientWidth, y1: se.clientHeight }, x, y });
+    }
+    W = window;
+    for (const c of out) {
+      c.f = f;
+      c.top = inter(shift(c.r, f), viewport());
+      c.a = area(c.top);
+    }
+    return out.filter(c => c.a >= 10000);
+  }
+
   // Sticky headers / pinned columns inside the scroller stay put while it scrolls:
   // they belong to the edge bands, not to the stitched region.
   function stickyInsets(container, R) {
     const out = { ...R };
     const w = R.x1 - R.x0, h = R.y1 - R.y0;
     for (const el of container.querySelectorAll('*')) {
-      const cs = getComputedStyle(el);
+      const cs = css(el);
       if (cs.position !== 'sticky') continue;
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
@@ -110,7 +148,7 @@
     ];
     for (const [pt, shrink] of edges) {
       for (let k = 0; k < 50 && out.x1 - out.x0 > 50 && out.y1 - out.y0 > 50; k++) {
-        const el = document.elementFromPoint(...pt());
+        const el = W.document.elementFromPoint(...pt());
         if (!el || container.contains(el) || el.contains(container)) break;
         shrink(el.getBoundingClientRect());
       }
@@ -170,13 +208,16 @@
   }
 
   function begin(opts, hideBars = true) {
-    st = { style: null, hidden: [], winX: scrollX, winY: scrollY, doc: false, v: null, h: null, baseX: 0, baseY: 0 };
+    st = { styles: [], hidden: [], winX: scrollX, winY: scrollY, doc: false, v: null, h: null, baseX: 0, baseY: 0 };
     if (hideBars) {
-      st.style = document.createElement('style');
-      st.style.textContent =
-        '*{scrollbar-width:none!important;scroll-behavior:auto!important;caret-color:transparent!important}' +
-        '*::-webkit-scrollbar{display:none!important}';
-      document.documentElement.appendChild(st.style);
+      for (const d of [document, ...frames().map(f => f.doc)]) {
+        const s = d.createElement('style');
+        s.textContent =
+          '*{scrollbar-width:none!important;scroll-behavior:auto!important;caret-color:transparent!important}' +
+          '*::-webkit-scrollbar{display:none!important}';
+        d.documentElement.appendChild(s);
+        st.styles.push(s);
+      }
       document.activeElement?.blur?.();
     }
     if (opts?.hide) hideClutter();
@@ -395,11 +436,19 @@
         const se = document.scrollingElement || document.documentElement;
         const docX = se.scrollWidth - innerWidth > 1, docY = se.scrollHeight - innerHeight > 1;
         const all = scan();
+        for (const f of frames()) all.push(...frameScan(f));
         const V = best(all.filter(c => c.y), c => c.a);
 
         if (V && V.a >= 0.15 * innerWidth * innerHeight) {
-          const H = V.x ? V : best(all.filter(c => c.x && area(inter(c.r, V.r)) > 0), c => area(inter(c.r, V.r)));
-          ({ R, maxX, maxY } = await containerTarget(V, H, onlyH, onlyV));
+          const T = c => c.top || c.r;
+          const H = V.x ? V : best(all.filter(c => c.x && c.f === V.f && area(inter(T(c), T(V))) > 0), c => area(inter(T(c), T(V))));
+          W = V.f?.win || window;
+          try {
+            ({ R, maxX, maxY } = await containerTarget(V, H, onlyH, onlyV));
+          } finally {
+            W = window;
+          }
+          if (V.f) R = inter(shift(R, V.f), viewport());
         } else if ((docX && !onlyV) || (docY && !onlyH)) {
           st.doc = true;
           st.baseX = onlyV ? scrollX : 0;
@@ -407,7 +456,7 @@
           maxX = docX && !onlyV ? se.scrollWidth - innerWidth : 0;
           maxY = docY && !onlyH ? se.scrollHeight - innerHeight : 0;
         } else if (!onlyV) {
-          const H = best(all.filter(c => c.x), c => c.a);
+          const H = best(all.filter(c => c.x && !c.f), c => c.a);
           if (H) ({ R, maxX, maxY } = await containerTarget(null, H, true, false));
         }
       }
@@ -488,7 +537,7 @@
     restore() {
       if (!st) return;
       for (const [el, v, p] of st.hidden) el.style.setProperty('visibility', v, p);
-      st.style?.remove();
+      for (const s of st.styles) s.remove();
       if (st.h) st.h.scrollLeft = st.hLeft;
       if (st.v) st.v.scrollTop = st.vTop;
       window.scrollTo(st.winX, st.winY);
