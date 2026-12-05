@@ -2,7 +2,7 @@
 
 Published:
 - Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle
-- Chrome Web Store: not yet
+- Chrome Web Store: https://chromewebstore.google.com/detail/lkjiikkofbcpdiaoogokeplpdndegcmb
 
 ## Name
 Gridshot – Full Page & Scroll Area Screenshot
