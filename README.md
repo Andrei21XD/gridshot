@@ -3,6 +3,7 @@
 Full-page screenshots that also capture **scrollable areas**: data grids, wide tables and virtualized lists that other screenshot tools cut off.
 It can also export the data of a table or grid to Excel, CSV or the clipboard.
 
+[![Get it for Chrome](https://img.shields.io/badge/Chrome%20Web%20Store-Get%20Gridshot-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/lkjiikkofbcpdiaoogokeplpdndegcmb)
 [![Get it for Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20Gridshot-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle)
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O7H02BQKXV)
 
@@ -45,7 +46,9 @@ Gridshot only accesses the tab you invoke it on. See the [privacy policy](docs/p
 
 **Microsoft Edge:** [Gridshot on Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle).
 
-**Chrome or from source:**
+**Chrome:** [Gridshot on the Chrome Web Store](https://chromewebstore.google.com/detail/lkjiikkofbcpdiaoogokeplpdndegcmb).
+
+**From source:**
 
 1. Clone this repository, or download the ZIP from the [latest release](https://github.com/Andrei21XD/gridshot/releases/latest) and unzip it.
 2. Open `chrome://extensions` and enable **Developer mode**.
