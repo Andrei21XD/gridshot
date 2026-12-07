@@ -14,9 +14,9 @@ Full-page screenshots that include scrollable data grids and wide tables, plus t
 Tools (or: Developer Tools)
 
 ## Description
-Most screenshot tools only capture what the browser window scrolls. Modern web apps put their content inside scrollable panels: data grids, admin tables, dashboards, chat logs. Those get cut off.
+Gridshot is a full page screenshot and scrolling screenshot extension that also captures what other tools cut off. Most of them only capture what the browser window scrolls, but modern web apps put their content inside scrollable panels: data grids, admin tables, dashboards, chat logs.
 
-Gridshot finds the scrollable area on the page, scrolls through it step by step and stitches everything into one clean image, including virtualized grids that only render the rows on screen. It can also export the data itself to Excel or CSV.
+Gridshot finds the scrollable area on the page, scrolls through it step by step and stitches everything into one clean image, including virtualized grids that only render the rows on screen. It can also export a table or data grid to Excel or CSV.
 
 CAPTURE MODES
 • Entire scroll area: every row and every column

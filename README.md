@@ -7,7 +7,7 @@ It can also export the data of a table or grid to Excel, CSV or the clipboard.
 [![Get it for Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20Gridshot-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/fniccficmocdojpnbaaapeldahfckcle)
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O7H02BQKXV)
 
-![Gridshot](store-assets/screenshot-1280x800.png)
+![Gridshot capturing a scrolling data grid](store-assets/gridshot-demo.gif)
 
 ## Features
 
