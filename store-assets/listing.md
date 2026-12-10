@@ -29,7 +29,7 @@ BUILT FOR DATA GRIDS
 • Sticky headers, filter rows and pinned columns appear once, not on every tile
 • Works with virtualized grids that only render the visible rows (tested with AG Grid)
 • Falls back to a normal full-page capture on regular pages
-• Also captures reports and pages loaded inside frames
+• Also captures reports and pages loaded inside frames, including previews embedded from another site (for example a Google Drive file inside Google Classroom), once you allow access
 • Hides cookie banners and chat buttons while capturing (optional)
 
 EXPORT TABLE
