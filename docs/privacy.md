@@ -4,7 +4,7 @@ title: Gridshot – Privacy Policy
 
 # Gridshot – Privacy Policy
 
-Last updated: December 3, 2026
+Last updated: December 10, 2026
 
 Gridshot is a browser extension that takes screenshots of web pages and exports the data of tables on a page.
 
@@ -14,7 +14,7 @@ Gridshot is a browser extension that takes screenshots of web pages and exports 
 
 **Settings.** Your preferences (what happens after a capture, image format, hiding cookie and chat popups) are stored locally with the browser's storage API.
 
-**Permissions.** Gridshot only accesses the tab you invoke it on, and only while you are taking a screenshot.
+**Permissions.** Gridshot only accesses the tab you invoke it on, and only while you are taking a screenshot. When that page shows content from another site inside a frame (for example a Google Drive preview inside Google Classroom), Gridshot asks for your permission to access that site before capturing it. You can remove this access at any time from the extension's details page.
 
 **Source code.** Gridshot is open source, so you can verify all of the above in its repository.
 

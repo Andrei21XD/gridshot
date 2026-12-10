@@ -23,6 +23,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
 });
 
+chrome.permissions.onAdded.addListener(async ({ origins = [] }) => {
+  const { access } = await chrome.storage.session.get('access');
+  if (access && origins.includes(access.origin + '/*')) start(access.tab, access.mode);
+});
+
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.tabs.create({ url: 'help.html' });
 });
@@ -50,6 +55,7 @@ async function start(tab, mode) {
   if (job || !tab) return;
   job = { tabId: tab.id, mode, done: 0, total: 1, cancel: false };
   lastError = null;
+  await chrome.storage.session.remove('access');
   let ok = false;
   try {
     const settings = await chrome.storage.local.get(DEFAULTS);
@@ -70,6 +76,9 @@ async function start(tab, mode) {
     job = null;
     await flash(tab.id, ok);
   }
+  // Show the access request right away instead of waiting for the user to open the popup.
+  const { access } = await chrome.storage.session.get('access');
+  if (access) chrome.action.openPopup?.({ windowId: tab.windowId }).catch(() => {});
 }
 
 async function flash(tabId, ok) {
@@ -94,9 +103,10 @@ function badge(tabId, text, color = '#24292f') {
   ]).catch(() => {});
 }
 
-async function call(tabId, method, ...args) {
+// target: a tab id, or a { tabId, frameIds } target for a subframe.
+async function call(target, method, ...args) {
   const [r] = await chrome.scripting.executeScript({
-    target: { tabId },
+    target: typeof target === 'object' ? target : { tabId: target },
     func: (m, a) => globalThis.__fps[m](...a),
     args: [method, args],
   });
@@ -121,27 +131,71 @@ async function capture(tab, mode, type, opts) {
     if (mode !== 'visible') throw e;
     return toBlob(await grabUrl(tab.windowId, type === 'image/jpeg' ? 'jpeg' : 'png'));
   }
-  const info = await call(tabId, 'init', mode, opts);
+  let info = await call(tabId, 'init', mode, opts);
+  let at = tabId;
   try {
+    if (info.xframe) {
+      const f = await enterFrame(tab, info.xframe);
+      const sub = f && await call(f, 'init', mode, opts);
+      if (sub && (sub.maxX || sub.maxY)) {
+        at = f;
+        const o = info.xframe.rect;
+        const R = {
+          x0: Math.max(0, sub.R.x0 + o.x0), y0: Math.max(0, sub.R.y0 + o.y0),
+          x1: Math.min(info.vw, sub.R.x1 + o.x0), y1: Math.min(info.vh, sub.R.y1 + o.y0),
+        };
+        info = {
+          ...info, R, doc: sub.doc, maxX: sub.maxX, maxY: sub.maxY,
+          stepX: Math.max(1, Math.floor(R.x1 - R.x0)), stepY: Math.max(1, Math.floor(R.y1 - R.y0)),
+        };
+      } else {
+        // Nothing scrolls in the frame: capture the page itself.
+        if (sub) await call(f, 'restore');
+        await call(tabId, 'restore');
+        info = await call(tabId, 'init', mode, { ...opts, frames: false });
+      }
+    }
     const xs = steps(info.maxX, info.stepX), ys = steps(info.maxY, info.stepY);
     job.total = xs.length * ys.length;
     let comp = null;
     for (let j = 0; j < ys.length; j++) {
       for (let i = 0; i < xs.length; i++) {
         if (job.cancel) throw new Error('cancelled');
-        const pos = await call(tabId, 'scrollTo', xs[i], ys[j]);
+        const pos = await call(at, 'scrollTo', xs[i], ys[j]);
         const bmp = await createImageBitmap(await toBlob(await grabUrl(tab.windowId)));
         if (!comp) comp = new Compositor(bmp, info, xs.length - 1, ys.length - 1);
         comp.add(bmp, i, j, pos.x, pos.y);
-        if (job.done === 0 && info.doc && job.total > 1) await call(tabId, 'hideFixed');
+        if (job.done === 0 && info.doc && job.total > 1) await call(at, 'hideFixed');
         job.done++;
         if (job.total > 1) badge(tabId, Math.round((100 * job.done) / job.total) + '%');
       }
     }
     return await comp.finish(type, info.crop);
   } finally {
+    if (at !== tabId) await call(at, 'restore').catch(() => {});
     await call(tabId, 'restore').catch(() => {});
   }
+}
+
+// activeTab only reaches the page's own origin. A frame from another origin needs a host
+// permission, which the popup asks for; the capture is then started again (permissions.onAdded).
+async function enterFrame(tab, x) {
+  const origins = [x.origin + '/*'];
+  if (!(await chrome.permissions.contains({ origins }))) {
+    await chrome.storage.session.set({ access: { tab, mode: job.mode, origin: x.origin } });
+    throw new Error(`This page shows content from ${new URL(x.origin).host}. Allow access to capture its scroll area.`);
+  }
+  const w = x.rect.x1 - x.rect.x0, h = x.rect.y1 - x.rect.y0;
+  const res = await chrome.scripting.executeScript({
+    target: { tabId: tab.id, allFrames: true },
+    func: () => ({ origin: location.origin, w: innerWidth, h: innerHeight }),
+  });
+  const hit = res.find(r => r.frameId !== 0 && r.result?.origin === x.origin &&
+    Math.abs(r.result.w - w) < 3 && Math.abs(r.result.h - h) < 3);
+  if (!hit) return null;
+  const target = { tabId: tab.id, frameIds: [hit.frameId] };
+  await chrome.scripting.executeScript({ target, files: ['content.js'] });
+  return target;
 }
 
 async function extractTable(tab) {
