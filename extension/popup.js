@@ -61,8 +61,19 @@ async function poll() {
   } else {
     clearInterval(timer);
     timer = null;
-    $('#err').hidden = !s?.lastError;
+    ({ access } = await chrome.storage.session.get('access'));
+    if (access?.tab.id !== tab?.id) access = null;
+    $('#access').hidden = !access;
+    if (access) $('#host').textContent = new URL(access.origin).host;
+    $('#err').hidden = !s?.lastError || !!access;
     $('#err').textContent = s?.lastError || '';
   }
 }
+
+// The background starts the capture again once the permission is granted.
+let access = null;
+$('#allow').addEventListener('click', async () => {
+  if (access) await chrome.permissions.request({ origins: [access.origin + '/*'] }).catch(() => {});
+  window.close();
+});
 poll();

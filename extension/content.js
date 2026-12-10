@@ -56,6 +56,30 @@
     return out;
   }
 
+  // Largest frame from another origin (this script cannot reach into it): its content box in page coordinates.
+  function crossFrame() {
+    let out = null;
+    for (const f of document.querySelectorAll('iframe,frame')) {
+      let d = null;
+      try { d = f.contentDocument; } catch {}
+      if (d?.documentElement) continue;
+      let origin;
+      try { origin = new URL(f.src, location.href).origin; } catch { continue; }
+      if (!/^https?:/.test(origin)) continue;
+      const r = f.getBoundingClientRect(), cs = css(f);
+      const pl = parseFloat(cs.paddingLeft), pt = parseFloat(cs.paddingTop);
+      const x0 = r.left + f.clientLeft + pl, y0 = r.top + f.clientTop + pt;
+      const rect = {
+        x0, y0,
+        x1: x0 + f.clientWidth - pl - parseFloat(cs.paddingRight),
+        y1: y0 + f.clientHeight - pt - parseFloat(cs.paddingBottom),
+      };
+      const a = area(inter(rect, viewport()));
+      if (!out || a > out.a) out = { origin, rect, a };
+    }
+    return out;
+  }
+
   // Scrollers inside a frame, including the frame's own document. r is in frame coordinates,
   // top (and the area a) in page coordinates.
   function frameScan(f) {
@@ -427,7 +451,7 @@
       await frame();
       await sleep(SETTLE_MS);
 
-      let R = viewport(), maxX = 0, maxY = 0, crop = null;
+      let R = viewport(), maxX = 0, maxY = 0, crop = null, xframe = null;
 
       if (mode === 'el' && globalThis.__fpsPick?.isConnected) {
         ({ R, maxX, maxY, crop } = await elementTarget(globalThis.__fpsPick));
@@ -438,8 +462,13 @@
         const all = scan();
         for (const f of frames()) all.push(...frameScan(f));
         const V = best(all.filter(c => c.y), c => c.a);
+        // A viewer from another origin covering most of the page (e.g. a Drive preview) is
+        // captured from inside that frame by the background script.
+        const X = opts.frames !== false && crossFrame();
 
-        if (V && V.a >= 0.15 * innerWidth * innerHeight) {
+        if (X && X.a >= 0.5 * innerWidth * innerHeight && X.a > (V?.a || 0)) {
+          xframe = { origin: X.origin, rect: X.rect };
+        } else if (V && V.a >= 0.15 * innerWidth * innerHeight) {
           const T = c => c.top || c.r;
           const H = V.x ? V : best(all.filter(c => c.x && c.f === V.f && area(inter(T(c), T(V))) > 0), c => area(inter(T(c), T(V))));
           W = V.f?.win || window;
@@ -463,7 +492,7 @@
 
       await frame();
       return {
-        vw: innerWidth, vh: innerHeight, R, doc: st.doc, crop,
+        vw: innerWidth, vh: innerHeight, R, doc: st.doc, crop, xframe,
         maxX: Math.max(0, Math.floor(maxX)), maxY: Math.max(0, Math.floor(maxY)),
         stepX: Math.max(1, Math.floor(R.x1 - R.x0)), stepY: Math.max(1, Math.floor(R.y1 - R.y0)),
       };
