@@ -53,7 +53,7 @@ Gridshot is free and open source. If it saves you time, you can buy me a coffee:
 ## Permission justifications
 
 activeTab:
-Gridshot captures or reads the tab the user explicitly invokes it on (toolbar click or keyboard shortcut). activeTab grants temporary access to that tab only, so the extension needs no broad host permissions.
+Gridshot captures or reads the tab the user explicitly invokes it on (toolbar click or keyboard shortcut). activeTab grants temporary access to that tab only, so the extension needs no host permissions at install.
 
 scripting:
 Used to inject a script into the active tab that finds the scrollable area, scrolls it step by step during capture, lets the user pick an element, reads the cells of a table or data grid when the user chooses Export table, temporarily hides cookie banners and chat buttons, and restores the page afterwards.
@@ -61,8 +61,11 @@ Used to inject a script into the active tab that finds the scrollable area, scro
 downloads:
 Used to save the finished screenshot to the user's Downloads folder when "Save file" is selected.
 
+Host permissions (optional, https://*/* and http://*/*):
+Not granted at install. Requested for a single site only when the page the user invoked Gridshot on shows content from another site inside a frame (for example a Google Drive preview inside Google Classroom). activeTab does not reach such frames; with access to that one site, Gridshot can scroll the embedded content and capture it locally. The user can remove the access at any time.
+
 storage:
-Stores three user preferences locally: the action after capture (preview or save), the image format (PNG or JPG) and whether to hide cookie and chat popups.
+Stores three user preferences locally: the action after capture (preview or save), the image format (PNG or JPG) and whether to hide cookie and chat popups. For the current browser session it also keeps a pending request for access to an embedded site, so the capture can restart once access is granted.
 
 ## Single purpose
 Gridshot captures the content of web pages, including content inside scrollable areas such as data grids and tables, as an image or as table data.
