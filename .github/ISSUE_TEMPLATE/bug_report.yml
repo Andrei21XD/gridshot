@@ -1,0 +1,45 @@
+name: Bug report
+description: Something doesn't capture or export correctly
+labels: [bug, needs-triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got. A screenshot of the result helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or grid library
+      description: A public URL that shows the problem, or the grid library the page uses (AG Grid, MUI, Handsontable, plain table, ...).
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      options:
+        - Capture - entire scroll area
+        - Capture - horizontal / vertical
+        - Capture - visible area
+        - Capture - element
+        - Export table
+        - Preview / annotate
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Gridshot version
+      description: Shown at chrome://extensions or in the Help page.
+      placeholder: "1.3.3"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
